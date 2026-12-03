@@ -397,6 +397,23 @@ This hardware check did not cover screen-off/background timing, process-death
 or reboot restoration, long-duration battery use, both themes, or hour-boundary
 layouts. Those checks remain part of the validation plan below.
 
+## Stopwatch 1.0.1 — SDK 0.2.15 rebuild (December 2, 2026)
+
+Light asked contributors to rebuild against SDK 0.2.14 or newer before the
+Tool Library launch. 1.0.1 (`versionCode = 2`) merges upstream light-sdk
+0.2.15 and changes no stopwatch code. The tool has no text entry, so the
+`LightScreen.editText()` migration does not apply. Its id is
+`com.byrne.stopwatch`, outside the reserved `lightphone` and
+`thelightphone` namespaces.
+
+- `./gradlew -DlightSdk.toolOnly=true :tool:assembleRelease
+  :tool:testDebugUnitTest :tool:lintRelease` succeeded. All 23 unit tests
+  passed, and lint reported no errors.
+- The release APK reports package `com.byrne.stopwatch`, versionCode 2,
+  versionName 1.0.1, and SDK version 0.2.15.
+
+1.0.1 has not been retested on hardware.
+
 ## Validation Plan
 
 - Unit-test the reducer for every (state, action) pair, including ignored
