@@ -10,7 +10,7 @@ Stopwatch 1.0.0 has been tested on a Light Phone III running LightOS 582. See th
 [validation results](tool/STOPWATCH_SPEC.md#validation-results--november-1-2026)
 for coverage and remaining hardware checks.
 
-Stopwatch 1.0.1 is the same tool rebuilt against Light SDK 0.2.15 ([notes](tool/STOPWATCH_SPEC.md#stopwatch-101--sdk-0215-rebuild-december-2-2026)).
+Stopwatch 1.0.1 is the same tool rebuilt against Light SDK 0.2.15; the elapsed time now uses Light's typeface with tabular figures ([notes](tool/STOPWATCH_SPEC.md#stopwatch-101--sdk-0215-rebuild-december-2-2026)).
 
 The rest of this README is Light's SDK documentation.
 
