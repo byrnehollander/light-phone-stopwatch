@@ -112,10 +112,9 @@ Three states, four actions:
   measurement itself doesn't depend on how often the display updates. Precision
   is fixed so there's nothing to configure.
 - Render with a stable-width treatment so digits never shift layout:
-  `LightText(monospace = true)` is the SDK-supported default. If the monospace
-  family clashes aesthetically, derive one style from Light typography with
-  tabular figures (`fontFeatureSettings = "tnum"`) instead of adding a type
-  system.
+  `LightText(monospace = true)`. Since SDK 0.2.10 this keeps Light's typeface
+  and turns on tabular figures (`fontFeatureSettings = "tnum"`); before that it
+  switched to the system monospace family.
 - Center the time horizontally and vertically in the content region. Crossing
   the one-hour boundary widens the string once; because it is centered, growth
   is symmetric and the bars do not move.
@@ -182,7 +181,7 @@ One screen, three fixed regions, no navigation:
 - Bottom bar: Idle and Running pass a single `LightBarButton.Text` item
   (rendered centered); Paused passes two items (`RESET`, `RESUME`) for the
   left/right slots. Labels are uppercase.
-- Elapsed time: use fixed-width monospace numerals with
+- Elapsed time: use fixed-width (tabular) numerals via `monospace = true` with
   `LightTextVariant.Title` for the common `MM:SS.t` form. Once hours appear,
   use `LightTextVariant.Subtitle` while the string is 12 characters or fewer,
   then `LightTextVariant.Heading` for unusually large hour counts. These
@@ -396,6 +395,32 @@ Stopwatch 1.0.0 (`versionCode = 1`, Light SDK 0.2.0), built from commit
 This hardware check did not cover screen-off/background timing, process-death
 or reboot restoration, long-duration battery use, both themes, or hour-boundary
 layouts. Those checks remain part of the validation plan below.
+
+## Stopwatch 1.0.1 — SDK 0.2.15 rebuild (December 2, 2026)
+
+Light asked contributors to rebuild against SDK 0.2.14 or newer before the
+Tool Library launch. 1.0.1 (`versionCode = 2`) merges upstream light-sdk
+0.2.15 and changes no stopwatch code. The tool has no text entry, so the
+`LightScreen.editText()` migration does not apply. Its id is
+`com.byrne.stopwatch`, outside the reserved `lightphone` and
+`thelightphone` namespaces.
+
+- `./gradlew -DlightSdk.toolOnly=true :tool:assembleRelease
+  :tool:testDebugUnitTest :tool:lintRelease` succeeded. All 23 unit tests
+  passed, and lint reported no errors.
+- The release APK reports package `com.byrne.stopwatch`, versionCode 2,
+  versionName 1.0.1, and SDK version 0.2.15.
+- On the `Light_Phone_III` AVD running the LightOS emulator as a system app,
+  an emulator-targeted build launched without crashes. Start, Pause, Resume,
+  and Reset behaved as specified. Elapsed time survived going home and an
+  `am kill` while running, and the colon and decimal point held their
+  positions as digits changed.
+
+One visible change comes from the SDK: `LightText(monospace = true)` now keeps
+Light's typeface with tabular figures instead of the system monospace font, so
+the elapsed time looks different from 1.0.0. The emulator has no Akkurat and
+falls back to the default font, so it can't confirm the digits stay fixed-width
+on an LP3. That, and the rest of 1.0.1, has not been retested on hardware.
 
 ## Validation Plan
 
