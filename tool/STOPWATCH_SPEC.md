@@ -380,6 +380,26 @@ switch `serverPackage` to `com.thelightphone.sdk.emulator`.
 14. While running with the screen off, no coroutines tick and no DataStore
     writes occur.
 
+## App icon
+
+The icon is a circle with a short crown and one hand, white on black. LightOS
+shows it only in the app switcher, where a tool without one gets Android's
+default robot.
+
+- **Style.** Matches Bump's icon and LightOS icons: stroke 5 on the 108 dp
+  adaptive canvas, round caps and joins, everything inside the 66 dp safe zone,
+  no numerals or ticks.
+- **Files.** `res/mipmap-anydpi/ic_launcher.xml` (adaptive: black background,
+  the vector foreground, and the same vector as the `<monochrome>` layer) and
+  `res/drawable/ic_launcher_foreground.xml`.
+- **Wiring.** The plugin generates the manifest from `lighttool.toml`, which
+  has no icon field, and rejects `src/main/AndroidManifest.xml`. So
+  `tool/src/debug/` and `tool/src/release/` each hold a one-line manifest
+  overlay that adds `android:icon`, which AGP merges into local builds. Light's
+  builder copies only `tool/src/main`, so Tool Library builds ignore the
+  overlays and keep the default icon until Light adds an icon field. No plugin
+  changes, so SDK merges stay clean.
+
 ## Validation Results — November 1, 2026
 
 Stopwatch 1.0.0 (`versionCode = 1`, Light SDK 0.2.0), built from commit
@@ -420,7 +440,28 @@ One visible change comes from the SDK: `LightText(monospace = true)` now keeps
 Light's typeface with tabular figures instead of the system monospace font, so
 the elapsed time looks different from 1.0.0. The emulator has no Akkurat and
 falls back to the default font, so it can't confirm the digits stay fixed-width
-on an LP3. That, and the rest of 1.0.1, has not been retested on hardware.
+on an LP3. 1.0.2 confirmed it on hardware (see below).
+
+## Stopwatch 1.0.2 — SDK 0.4.2 and app icon (December 5, 2026)
+
+1.0.2 (`versionCode = 3`) merges upstream light-sdk 0.4.2 and adds the app
+icon above. The stopwatch code is unchanged. It is sideload-only: 1.0.1 is the
+version approved for the Tool Library, and 1.0.2 has not been submitted.
+
+- `:tool:testDebugUnitTest :tool:lintRelease :tool:assembleRelease` succeeded;
+  all 23 unit tests passed.
+- Replaying Light's server build (`lightbuilder prepare` into a clean v0.4.2
+  checkout, then `:tool:assembleRelease -DlightSdk.unsigned=true
+  -DlightSdk.toolOnly=true`) succeeded with versionCode 3. As expected, that
+  build has no icon.
+- On a Light Phone III (`TLP301`, LightOS `592-release-lp3`), the dev-signed
+  release APK installed over 1.0.1 with `adb install -r`. Start, Pause
+  and Reset worked; the digits render in Akkurat with tabular figures; the
+  icon shows in the app switcher.
+
+The Tool Library screenshots were retaken on this phone with this build. Its
+digits render exactly as 1.0.1's do. An earlier set came from an SDK 0.2.0
+build, which used the system monospace font, and was replaced.
 
 ## Validation Plan
 
