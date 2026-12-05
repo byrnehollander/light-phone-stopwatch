@@ -451,8 +451,9 @@ on an LP3. 1.0.2 confirmed it on hardware (see below).
 above, and makes three small fixes in `StopwatchViewModel`: an action reads
 the clock at the tap rather than after waiting for an earlier save; a save
 finishes even if the screen closes right after the tap (before, Pause then
-Back could restore Running); and each tick reads the clock once. It is sideload-only: 1.0.1 is the
-version approved for the Tool Library, and 1.0.2 has not been submitted.
+Back could restore Running); and each tick reads the clock once. 1.0.1 stays
+the Tool Library's launch version; 1.0.2 has not been submitted (see 1.0.3
+below for the plan).
 
 - `:tool:testDebugUnitTest :tool:lintRelease :tool:assembleRelease` succeeded;
   all 23 unit tests passed.
@@ -476,7 +477,10 @@ build, which used the system monospace font, and was replaced.
 hours appear (see Screen Design). Before, `1:00:00.0` dropped from Title
 (115 sp, Light) to Subtitle (52 sp, Normal) and filled about half the width.
 Now it stays Title and scales to the minutes display's width. Under an hour
-nothing changes. Like 1.0.2, it is sideload-only and not submitted.
+nothing changes. Not submitted yet: 1.0.1 is the launch version, and 1.0.3 is
+to be submitted once the Tool Library has launched. A Tool Library build of
+1.0.3 includes 1.0.2's SDK update and fixes and this change, but not the app
+icon, which Light's builder leaves out (see App icon).
 
 - `:tool:testDebugUnitTest :tool:lintRelease :tool:assembleRelease` succeeded;
   27 unit tests passed, including new `fitScale` tests.
