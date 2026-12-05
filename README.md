@@ -9,9 +9,9 @@ Run the tests with `./gradlew :tool:testDebugUnitTest`.
 Versions:
 
 - **1.0.1** (SDK 0.2.15) is approved for Light's Tool Library.
-- **1.0.2** (SDK 0.4.2, adds an app icon) is for sideloading only and has not been submitted.
+- **1.0.2** (SDK 0.4.2, adds an app icon) and **1.0.3** (keeps the time's size past an hour) are for sideloading only and have not been submitted.
 
-Release notes and hardware results are in [`tool/STOPWATCH_SPEC.md`](./tool/STOPWATCH_SPEC.md#stopwatch-102--sdk-042-and-app-icon-december-5-2026).
+Release notes and test results are in [`tool/STOPWATCH_SPEC.md`](./tool/STOPWATCH_SPEC.md#stopwatch-103--the-time-keeps-its-size-past-an-hour-december-5-2026).
 
 The rest of this README is Light's SDK documentation.
 
