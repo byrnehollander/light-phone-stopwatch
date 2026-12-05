@@ -10,6 +10,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Constraints
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.SealedLightActivity
@@ -22,6 +25,7 @@ import com.thelightphone.sdk.ui.LightThemeController
 import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.LightTopBar
 import com.thelightphone.sdk.ui.LightTopBarCenter
+import kotlin.math.roundToInt
 
 @InitialScreen
 class StopwatchScreen(sealedActivity: SealedLightActivity) :
@@ -51,28 +55,21 @@ class StopwatchScreen(sealedActivity: SealedLightActivity) :
                         .fillMaxWidth(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LightText(
-                        text = if (uiState.isReady) uiState.elapsedText else "Loading...",
-                        variant = if (uiState.isReady) {
-                            elapsedTimeVariant(uiState.elapsedText)
-                        } else {
-                            LightTextVariant.Copy
-                        },
-                        lighten = !uiState.isReady,
-                        monospace = uiState.isReady,
-                        maxLines = 1,
-                    )
+                    if (uiState.isReady) {
+                        ElapsedTime(uiState.elapsedText)
+                    } else {
+                        LightText(
+                            text = "Loading...",
+                            variant = LightTextVariant.Copy,
+                            lighten = true,
+                            maxLines = 1,
+                        )
+                    }
                 }
 
                 LightBottomBar(items = bottomBarItems(uiState))
             }
         }
-    }
-
-    private fun elapsedTimeVariant(elapsedText: String): LightTextVariant = when {
-        elapsedText.count { it == ':' } == 1 -> LightTextVariant.Title
-        elapsedText.length <= 12 -> LightTextVariant.Subtitle
-        else -> LightTextVariant.Heading
     }
 
     private fun bottomBarItems(uiState: StopwatchUiState): List<LightBarButton?> {
@@ -108,3 +105,60 @@ class StopwatchScreen(sealedActivity: SealedLightActivity) :
         }
     }
 }
+
+/**
+ * The elapsed time in Light's Title style with tabular figures. Under an hour it is a plain
+ * [TimeText], exactly as before 1.0.3. With hours the string is longer (`1:00:00.0`), so it is
+ * scaled down uniformly to the width of the minutes display, keeping the Title weight, instead of
+ * dropping to a smaller, heavier style. A hidden `00:00.0` measures that width with the current
+ * font and screen.
+ */
+@Composable
+private fun ElapsedTime(text: String) {
+    if (!text.hasHours()) {
+        TimeText(text)
+        return
+    }
+    Layout(
+        contents = listOf(
+            { TimeText(MINUTES_WIDTH_REFERENCE, Modifier.clearAndSetSemantics {}) },
+            { TimeText(text) },
+        ),
+    ) { (referenceMeasurables, timeMeasurables), constraints ->
+        val unbounded = Constraints()
+        val time = timeMeasurables.single().measure(unbounded)
+        val referenceWidth = referenceMeasurables.single().measure(unbounded).width
+        val scale = minOf(
+            fitScale(time.width, minOf(referenceWidth, constraints.maxWidth)),
+            fitScale(time.height, constraints.maxHeight),
+        )
+        val width = (time.width * scale).roundToInt()
+        val height = (time.height * scale).roundToInt()
+        layout(width, height) {
+            // A transform, not a bitmap: the text is still drawn as glyphs at the final size.
+            time.placeWithLayer((width - time.width) / 2, (height - time.height) / 2) {
+                scaleX = scale
+                scaleY = scale
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimeText(text: String, modifier: Modifier = Modifier) {
+    LightText(
+        text = text,
+        variant = LightTextVariant.Title,
+        modifier = modifier,
+        monospace = true,
+        maxLines = 1,
+    )
+}
+
+private val MINUTES_WIDTH_REFERENCE = formatElapsedTime(0L)
+
+private fun String.hasHours(): Boolean = count { it == ':' } > 1
+
+/** Scale that fits a [size] (width or height, px) into [available]; never enlarges. */
+internal fun fitScale(size: Int, available: Int): Float =
+    if (size <= available || size <= 0) 1f else available.coerceAtLeast(0).toFloat() / size

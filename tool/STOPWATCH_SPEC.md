@@ -116,8 +116,9 @@ Three states, four actions:
   and turns on tabular figures (`fontFeatureSettings = "tnum"`); before that it
   switched to the system monospace family.
 - Center the time horizontally and vertically in the content region. Crossing
-  the one-hour boundary widens the string once; because it is centered, growth
-  is symmetric and the bars do not move.
+  the one-hour boundary lengthens the string once; the time scales down to the
+  same width (see Screen Design), so it stays centered and the bars do not
+  move.
 
 ## Screen Design
 
@@ -181,12 +182,14 @@ One screen, three fixed regions, no navigation:
 - Bottom bar: Idle and Running pass a single `LightBarButton.Text` item
   (rendered centered); Paused passes two items (`RESET`, `RESUME`) for the
   left/right slots. Labels are uppercase.
-- Elapsed time: use fixed-width (tabular) numerals via `monospace = true` with
-  `LightTextVariant.Title` for the common `MM:SS.t` form. Once hours appear,
-  use `LightTextVariant.Subtitle` while the string is 12 characters or fewer,
-  then `LightTextVariant.Heading` for unusually large hour counts. These
-  variants come from the Light typography system; do not add custom font sizes,
-  kerning, or letter spacing.
+- Elapsed time: always `LightTextVariant.Title` with fixed-width (tabular)
+  numerals via `monospace = true`. Under an hour it is drawn as is. Once hours
+  appear the longer string is scaled down uniformly to the width of the
+  minutes display, measured live from a hidden `00:00.0` in the same style, so
+  the time keeps its weight and width instead of dropping to a smaller, heavier
+  variant (1.0.2 and earlier switched to `Subtitle`, about half the width). The
+  scale is a draw transform, so glyphs stay sharp. Do not add custom font
+  sizes, kerning, or letter spacing.
 - Use grid units (`gridUnitsAsDp`) for all spacing; do not hardcode dp.
 - Keep the bars' built-in touch targets. Text bar buttons are announced by
   their visible labels; the SDK does not currently apply `contentDescription`
@@ -370,8 +373,8 @@ switch `serverPackage` to `com.thelightphone.sdk.emulator`.
    best-effort reboot heuristic.
 10. Delaying or dropping UI updates does not change the measurement (verified
     with a fake clock: the value derives from `elapsed(now)` only).
-11. Digit changes and state changes cause no layout shift; the one-hour
-    transition re-centers symmetrically without moving the bars.
+11. Digit changes and state changes cause no layout shift; across the one-hour
+    transition the time keeps its width and weight and the bars do not move.
 12. Representative hour-bearing strings through at least `100:00:00.0` fit at
     the LP3 reference size (1080 x 1240) in both light and dark themes.
 13. The tool declares no `lighttool.toml` permissions, performs no network or
@@ -466,6 +469,39 @@ version approved for the Tool Library, and 1.0.2 has not been submitted.
 The Tool Library screenshots were retaken on this phone with this build. Its
 digits render exactly as 1.0.1's do. An earlier set came from an SDK 0.2.0
 build, which used the system monospace font, and was replaced.
+
+## Stopwatch 1.0.3 — the time keeps its size past an hour (December 5, 2026)
+
+1.0.3 (`versionCode = 4`) changes only how the elapsed time is sized once
+hours appear (see Screen Design). Before, `1:00:00.0` dropped from Title
+(115 sp, Light) to Subtitle (52 sp, Normal) and filled about half the width.
+Now it stays Title and scales to the minutes display's width. Under an hour
+nothing changes. Like 1.0.2, it is sideload-only and not submitted.
+
+- `:tool:testDebugUnitTest :tool:lintRelease :tool:assembleRelease` succeeded;
+  27 unit tests passed, including new `fitScale` tests.
+- Replaying Light's server build succeeded with versionCode 4.
+- Emulator: the `light-stopwatch-lp3` AVD with the LightOS emulator, at the
+  phone's density (408) with hardware keys (no navigation bar), and the LP3's
+  own Akkurat LL files in a git-excluded `tool/src/debug/res/font/` (the SDK's
+  local-font hook; release builds never include it). Usable height is 462 dp
+  against the phone's 486 dp, so text is about 5% smaller than on the LP3;
+  the checks below are relative.
+  - Idle (`00:00.0`) is pixel-identical to 1.0.2.
+  - Measured ink width: 866–873 px at `59:5x.x`, 866–867 px at `1:00:0x.x`,
+    869 px at `10:00:0x.x`, 872 px at `100:00:1x.x`. 1.0.2 drew `1:00:03.2` at
+    506 px.
+  - Between ticks only the changing digits differ; colons do not move.
+  - The accessibility tree lists the time once; the hidden reference is not
+    exposed.
+  - Hours were reached by force-stopping the tool, moving the emulator clock
+    forward, and reopening (the restore path carries the time forward).
+- A Codex review found the first draft shrank (rather than clipped) a
+  sub-hour time that could not fit, and ignored height. Under an hour the time
+  is now a plain `LightText` as before, and the hours fit uses width and
+  height.
+- Not yet checked on a Light Phone III. The under-an-hour display is unchanged,
+  so the risk is limited to the hours state.
 
 ## Validation Plan
 
