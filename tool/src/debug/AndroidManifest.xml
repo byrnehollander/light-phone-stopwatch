@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon for sideloaded builds (tool/STOPWATCH_SPEC.md, App icon). Light's builder copies
+     only tool/src/main, so Tool Library builds don't get this; the plugin has no icon field yet. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:icon="@mipmap/ic_launcher" />
+</manifest>
