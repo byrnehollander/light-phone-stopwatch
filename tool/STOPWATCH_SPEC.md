@@ -444,8 +444,11 @@ on an LP3. 1.0.2 confirmed it on hardware (see below).
 
 ## Stopwatch 1.0.2 — SDK 0.4.2 and app icon (December 5, 2026)
 
-1.0.2 (`versionCode = 3`) merges upstream light-sdk 0.4.2 and adds the app
-icon above. The stopwatch code is unchanged. It is sideload-only: 1.0.1 is the
+1.0.2 (`versionCode = 3`) merges upstream light-sdk 0.4.2, adds the app icon
+above, and makes three small fixes in `StopwatchViewModel`: an action reads
+the clock at the tap rather than after waiting for an earlier save; a save
+finishes even if the screen closes right after the tap (before, Pause then
+Back could restore Running); and each tick reads the clock once. It is sideload-only: 1.0.1 is the
 version approved for the Tool Library, and 1.0.2 has not been submitted.
 
 - `:tool:testDebugUnitTest :tool:lintRelease :tool:assembleRelease` succeeded;
@@ -455,8 +458,9 @@ version approved for the Tool Library, and 1.0.2 has not been submitted.
   -DlightSdk.toolOnly=true`) succeeded with versionCode 3. As expected, that
   build has no icon.
 - On a Light Phone III (`TLP301`, LightOS `592-release-lp3`), the dev-signed
-  release APK installed over 1.0.1 with `adb install -r`. Start, Pause
-  and Reset worked; the digits render in Akkurat with tabular figures; the
+  release APK installed over 1.0.1 with `adb install -r`. Start, Pause,
+  Resume and Reset worked, and Pause followed 0.3 s later by Back reopened
+  paused; the digits render in Akkurat with tabular figures; the
   icon shows in the app switcher.
 
 The Tool Library screenshots were retaken on this phone with this build. Its

@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SimpleLightScreen
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +16,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.cancellation.CancellationException
 
 private const val TAG = "StopwatchViewModel"
@@ -81,28 +83,33 @@ class StopwatchViewModel internal constructor(
     }
 
     private fun dispatch(action: StopwatchAction) {
+        // Read the clock at the tap, not after waiting for an earlier save to release the lock.
+        val tappedAt = timeSource.read()
         viewModelScope.launch {
             actionMutex.withLock {
                 val current = state ?: return@withLock
-                val next = reduceStopwatch(current, action, timeSource.read())
+                val next = reduceStopwatch(current, action, tappedAt)
                 if (next == current) return@withLock
 
                 state = next
                 refreshUi()
                 restartTicker()
-                storageOrNull("save") { store.save(next) }
+                // Finish the write even if the screen closes right after the tap.
+                withContext(NonCancellable) { storageOrNull("save") { store.save(next) } }
             }
         }
     }
 
-    private fun refreshUi() {
-        val current = state ?: return
+    /** Shows the current elapsed time and returns it, so the ticker reads the clock once a tick. */
+    private fun refreshUi(): Long? {
+        val current = state ?: return null
         val elapsedMs = current.elapsedMs(timeSource.read().elapsedRealtimeMs)
         _uiState.value = StopwatchUiState(
             isReady = true,
             stopwatchState = current,
             elapsedText = formatElapsedTime(elapsedMs),
         )
+        return elapsedMs
     }
 
     private fun restartTicker() {
@@ -111,9 +118,7 @@ class StopwatchViewModel internal constructor(
 
         tickerJob = viewModelScope.launch {
             while (isActive && isScreenVisible && state is StopwatchState.Running) {
-                refreshUi()
-                val current = state ?: break
-                val elapsedMs = current.elapsedMs(timeSource.read().elapsedRealtimeMs)
+                val elapsedMs = refreshUi() ?: break
                 delay(delayUntilNextDisplayUpdate(elapsedMs))
             }
         }
