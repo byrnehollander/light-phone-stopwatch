@@ -479,7 +479,7 @@ Now it stays Title and scales to the minutes display's width. Under an hour
 nothing changes. Like 1.0.2, it is sideload-only and not submitted.
 
 - `:tool:testDebugUnitTest :tool:lintRelease :tool:assembleRelease` succeeded;
-  26 unit tests passed, including new `fitScale` tests.
+  27 unit tests passed, including new `fitScale` tests.
 - Replaying Light's server build succeeded with versionCode 4.
 - Emulator: the `light-stopwatch-lp3` AVD with the LightOS emulator, at the
   phone's density (408) with hardware keys (no navigation bar), and the LP3's
@@ -488,13 +488,18 @@ nothing changes. Like 1.0.2, it is sideload-only and not submitted.
   against the phone's 486 dp, so text is about 5% smaller than on the LP3;
   the checks below are relative.
   - Idle (`00:00.0`) is pixel-identical to 1.0.2.
-  - Measured ink width: `59:58.4` 873 px, `1:00:01.0` 867 px, `10:00:0x.x`
-    869 px, `100:00:1x.x` 872 px. 1.0.2 drew `1:00:03.2` at 506 px.
+  - Measured ink width: 866–873 px at `59:5x.x`, 866–867 px at `1:00:0x.x`,
+    869 px at `10:00:0x.x`, 872 px at `100:00:1x.x`. 1.0.2 drew `1:00:03.2` at
+    506 px.
   - Between ticks only the changing digits differ; colons do not move.
   - The accessibility tree lists the time once; the hidden reference is not
     exposed.
   - Hours were reached by force-stopping the tool, moving the emulator clock
     forward, and reopening (the restore path carries the time forward).
+- A Codex review found the first draft shrank (rather than clipped) a
+  sub-hour time that could not fit, and ignored height. Under an hour the time
+  is now a plain `LightText` as before, and the hours fit uses width and
+  height.
 - Not yet checked on a Light Phone III. The under-an-hour display is unchanged,
   so the risk is limited to the hours state.
 

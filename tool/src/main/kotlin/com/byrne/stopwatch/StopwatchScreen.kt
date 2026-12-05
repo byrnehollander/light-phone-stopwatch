@@ -107,14 +107,18 @@ class StopwatchScreen(sealedActivity: SealedLightActivity) :
 }
 
 /**
- * The elapsed time in Light's Title style with tabular figures. Under an hour it is placed as is
- * (shrunk only if it could not fit the screen). With hours the string is longer (`1:00:00.0`), so
- * it is scaled down to the width of the minutes display, keeping the Title weight, instead of
+ * The elapsed time in Light's Title style with tabular figures. Under an hour it is a plain
+ * [TimeText], exactly as before 1.0.3. With hours the string is longer (`1:00:00.0`), so it is
+ * scaled down uniformly to the width of the minutes display, keeping the Title weight, instead of
  * dropping to a smaller, heavier style. A hidden `00:00.0` measures that width with the current
  * font and screen.
  */
 @Composable
 private fun ElapsedTime(text: String) {
+    if (!text.hasHours()) {
+        TimeText(text)
+        return
+    }
     Layout(
         contents = listOf(
             { TimeText(MINUTES_WIDTH_REFERENCE, Modifier.clearAndSetSemantics {}) },
@@ -123,24 +127,18 @@ private fun ElapsedTime(text: String) {
     ) { (referenceMeasurables, timeMeasurables), constraints ->
         val unbounded = Constraints()
         val time = timeMeasurables.single().measure(unbounded)
-        val availableWidth = if (constraints.hasBoundedWidth) constraints.maxWidth else time.width
-        val targetWidth = if (text.hasHours()) {
-            minOf(referenceMeasurables.single().measure(unbounded).width, availableWidth)
-        } else {
-            availableWidth
-        }
-        val scale = fitScale(time.width, targetWidth)
-        if (scale == 1f) {
-            layout(time.width, time.height) { time.place(0, 0) }
-        } else {
-            val width = (time.width * scale).roundToInt()
-            val height = (time.height * scale).roundToInt()
+        val referenceWidth = referenceMeasurables.single().measure(unbounded).width
+        val scale = minOf(
+            fitScale(time.width, minOf(referenceWidth, constraints.maxWidth)),
+            fitScale(time.height, constraints.maxHeight),
+        )
+        val width = (time.width * scale).roundToInt()
+        val height = (time.height * scale).roundToInt()
+        layout(width, height) {
             // A transform, not a bitmap: the text is still drawn as glyphs at the final size.
-            layout(width, height) {
-                time.placeWithLayer((width - time.width) / 2, (height - time.height) / 2) {
-                    scaleX = scale
-                    scaleY = scale
-                }
+            time.placeWithLayer((width - time.width) / 2, (height - time.height) / 2) {
+                scaleX = scale
+                scaleY = scale
             }
         }
     }
@@ -161,10 +159,6 @@ private val MINUTES_WIDTH_REFERENCE = formatElapsedTime(0L)
 
 private fun String.hasHours(): Boolean = count { it == ':' } > 1
 
-/** Uniform scale that fits [contentWidth] into [targetWidth]; never enlarges. */
-internal fun fitScale(contentWidth: Int, targetWidth: Int): Float =
-    if (contentWidth <= targetWidth || contentWidth <= 0) {
-        1f
-    } else {
-        targetWidth.coerceAtLeast(0).toFloat() / contentWidth
-    }
+/** Scale that fits a [size] (width or height, px) into [available]; never enlarges. */
+internal fun fitScale(size: Int, available: Int): Float =
+    if (size <= available || size <= 0) 1f else available.coerceAtLeast(0).toFloat() / size

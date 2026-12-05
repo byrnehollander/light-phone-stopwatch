@@ -6,19 +6,24 @@ import kotlin.test.assertEquals
 class ElapsedTimeFitTest {
     @Test
     fun contentThatFitsIsNotScaled() {
-        assertEquals(1f, fitScale(contentWidth = 900, targetWidth = 1_000))
-        assertEquals(1f, fitScale(contentWidth = 1_000, targetWidth = 1_000))
+        assertEquals(1f, fitScale(size = 900, available = 1_000))
+        assertEquals(1f, fitScale(size = 1_000, available = 1_000))
     }
 
     @Test
-    fun wideContentShrinksToTheTargetWidth() {
-        assertEquals(0.8f, fitScale(contentWidth = 1_000, targetWidth = 800))
-        assertEquals(800, (1_000 * fitScale(contentWidth = 1_000, targetWidth = 800)).toInt())
+    fun oversizedContentShrinksToTheAvailableSpace() {
+        assertEquals(0.8f, fitScale(size = 1_000, available = 800))
+        assertEquals(800, (1_000 * fitScale(size = 1_000, available = 800)).toInt())
     }
 
     @Test
-    fun degenerateWidthsNeverEnlargeOrGoNegative() {
-        assertEquals(1f, fitScale(contentWidth = 0, targetWidth = 800))
-        assertEquals(0f, fitScale(contentWidth = 1_000, targetWidth = -5))
+    fun unboundedSpaceNeverScales() {
+        assertEquals(1f, fitScale(size = 1_000, available = Int.MAX_VALUE))
+    }
+
+    @Test
+    fun degenerateSizesNeverEnlargeOrGoNegative() {
+        assertEquals(1f, fitScale(size = 0, available = 800))
+        assertEquals(0f, fitScale(size = 1_000, available = -5))
     }
 }
